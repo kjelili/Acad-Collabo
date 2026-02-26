@@ -1,0 +1,9 @@
+# NGINX Ingress optimization
+controller:
+  config:
+    use-forwarded-headers: "true"
+    worker-processes: "4"
+    keep-alive: "75"
+    upstream-keepalive-connections: "1000"
+    upstream-keepalive-requests: "10000"
+    upstream-keepalive-timeout: "60"

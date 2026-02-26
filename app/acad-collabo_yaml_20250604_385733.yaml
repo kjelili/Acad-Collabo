@@ -1,0 +1,41 @@
+# k8s/production/frontend-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  labels:
+    app: acad-collabo
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: acad-collabo
+      tier: frontend
+  template:
+    metadata:
+      labels:
+        app: acad-collabo
+        tier: frontend
+    spec:
+      containers:
+      - name: frontend
+        image: registry.gitlab.com/your-project/frontend:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 3000
+        envFrom:
+        - configMapRef:
+            name: app-config
+        resources:
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 3000
+          initialDelaySeconds: 15
+          periodSeconds: 20

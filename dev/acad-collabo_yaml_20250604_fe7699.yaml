@@ -1,0 +1,31 @@
+# .gitlab-ci.yml
+stages:
+  - test
+  - build
+  - deploy
+
+services:
+  - postgres:14
+  - redis:7
+
+unit_test:
+  stage: test
+  image: node:20
+  script:
+    - npm ci
+    - npm test:unit
+
+e2e_test:
+  stage: test
+  image: cypress/included:12.0
+  script:
+    - cypress run --config baseUrl=$STAGING_URL
+
+deploy_prod:
+  stage: deploy
+  environment: production
+  only:
+    - main
+  script:
+    - aws eks update-kubeconfig --name study-cluster
+    - kubectl apply -f k8s/production

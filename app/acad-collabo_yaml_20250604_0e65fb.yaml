@@ -1,0 +1,53 @@
+stages:
+  - build
+  - test
+  - deploy
+  - monitor
+
+variables:
+  DOCKER_HOST: tcp://docker:2375
+  DOCKER_DRIVER: overlay2
+
+services:
+  - docker:dind
+
+build:
+  stage: build
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA -f frontend/Dockerfile ./frontend
+    - docker build -t $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA -f backend/Dockerfile ./backend
+    - docker push $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA
+    - docker push $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA
+
+test:
+  stage: test
+  image: node:18
+  script:
+    - cd frontend && npm ci
+    - npm run test:ci
+    - cd ../backend && npm ci
+    - npm run test
+
+deploy-production:
+  stage: deploy
+  environment: production
+  only:
+    - main
+  before_script:
+    - apt-get update && apt-get install -y curl
+    - curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+    - install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+    - curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3
+    - chmod 700 get_helm.sh && ./get_helm.sh
+  script:
+    - kubectl config use-context production-cluster
+    - helm upgrade --install acad-collabo ./charts/acad-collabo \
+        --set frontend.image.tag=$CI_COMMIT_SHA \
+        --set backend.image.tag=$CI_COMMIT_SHA \
+        --set global.environment=prod \
+        -n acad-collabo
+
+monitor:
+  stage: monitor
+  script:
+    - 'curl -X POST -H "Content-Type: application/json" -d "{\"text\":\"Deployment $CI_COMMIT_SHA completed successfully\"}" $SLACK_WEBHOOK'

@@ -1,0 +1,12 @@
+    title Feature Delivery Timeline
+    dateFormat  YYYY-MM-DD
+    
+    section Core
+    Authentication        :active,  auth, 2023-10-01, 14d
+    Group Matching        :          match, after auth, 21d
+    Virtual Rooms         :          rooms, after match, 28d
+    
+    section Extensions
+    Tutor Marketplace     :          tutor, 2023-11-20, 25d
+    Lecturer Analytics    :          analytics, after tutor, 18d
+    Research Collaboration:          research, 2023-12-15, 30d

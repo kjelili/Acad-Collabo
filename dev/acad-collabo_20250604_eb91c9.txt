@@ -1,0 +1,14 @@
+├── Unit (40%)
+│   ├── Matching algorithm logic
+│   ├── JWT authentication
+│   └── OT transformation
+├── Integration (35%)
+│   ├── SSO flow
+│   ├── Payment processing
+│   └── Database operations
+├── E2E (20%)
+│   ├── Group formation workflow
+│   └── Virtual room collaboration
+└── Performance (5%)
+    ├── Load test WebSocket server
+    └── Stress test matching service

@@ -1,0 +1,31 @@
+# charts/acad-collabo/values.yaml
+global:
+  imageRegistry: "registry.gitlab.com/your-project"
+  imagePullSecret: regcred
+
+frontend:
+  replicaCount: 3
+  image: "frontend"
+  tag: "latest"
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+backend:
+  replicaCount: 4
+  image: "backend"
+  tag: "v1.2.0"
+
+ingress:
+  enabled: true
+  className: "nginx"
+  hosts:
+    - host: study.your-university.edu
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: study-tls
+      hosts:
+        - study.your-university.edu
